@@ -1,4 +1,6 @@
+# Everyone is welcome: search engines and AI agents alike.
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /
 
 Sitemap: https://combien-de-dodo.fr/sitemap.xml
