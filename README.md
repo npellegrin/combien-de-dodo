@@ -34,4 +34,4 @@ With no `404.html`, Cloudflare Pages serves `index.html` for every path; `app.js
 
 ## Add an event
 
-Add an entry to `EVENTS` in `website/app.js`, and optionally a `[data-dodo="<slug>"]` theme in `website/style.css`.
+Add an entry to `EVENTS` in `website/app.js`, its link to the no-JS `#events` list in `website/index.html` (for crawlers), and optionally a `[data-dodo="<slug>"]` theme in `website/style.css`.

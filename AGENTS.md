@@ -13,7 +13,8 @@
 ## How it works
 
 - `app.js` reads `location.pathname`: an `EVENTS` slug, a 4-digit year, or a `YYYY-MM-DD` date.
-- New event = one entry in `EVENTS`: `{ label, emoji, next(today) -> Date }`, where `next` includes today.
+- New event = one entry in `EVENTS`: `{ label, emoji, next(today) -> Date }`, where `next` includes today. Also add its link to the no-JS list `#events` in `index.html` (read by crawlers and AI; `app.js` replaces it).
+- `#home` is visible in the HTML (not `hidden`) so crawlers see the text and links; `app.js` hides it on countdown pages.
 - Per-event look: `app.js` sets `<body data-dodo="<slug>">`; theme it in `style.css` with `[data-dodo="<slug>"]` (override `--bg`, `--glow`, `--accent`, or anything else).
 - Dates are local; `nights()` goes through `Date.UTC` to ignore DST changes.
 

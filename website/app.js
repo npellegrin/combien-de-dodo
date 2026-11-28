@@ -102,9 +102,11 @@ function render() {
       .map(([slug, e, n]) => {
       return `<li><a href="/${slug}"><span aria-hidden="true">${e.emoji}</span> /${slug}<small>${n === 0 ? "aujourd'hui !" : n + " dodo" + (n > 1 ? "s" : "")}</small></a></li>`;
     }).join("");
-    $("home").hidden = false;
     return;
   }
+
+  // #home is visible in the HTML for crawlers; countdown pages swap it for #countdown.
+  $("home").hidden = true;
 
   // Heading with a decorative emoji that screen readers skip.
   const heading = (emoji, text) => {

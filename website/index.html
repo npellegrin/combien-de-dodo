@@ -7,6 +7,19 @@
   <meta name="description" content="Combien de dodos avant Noël, le week-end, les vacances… ou n'importe quelle date.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌙</text></svg>">
   <link rel="stylesheet" href="/style.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Combien de dodo ?",
+    "description": "Compte le nombre de nuits (de dodos) avant Noël, le week-end, Pâques, les vacances ou n'importe quelle date. Pour les enfants qui ne savent pas encore lire un calendrier.",
+    "inLanguage": "fr",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Tous",
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" }
+  }
+  </script>
 </head>
 <body>
   <main>
@@ -18,15 +31,31 @@
       <p><a href="/"><span aria-hidden="true">←</span> Tous les dodos</a></p>
     </section>
 
-    <section id="home" hidden>
+    <!-- Visible without JavaScript so crawlers (search engines, AI) can read it; app.js hides it on countdown pages. -->
+    <section id="home">
       <div class="intro">
         <h1>Combien de dodo ? <span aria-hidden="true">🌙</span></h1>
         <p>Compte le nombre de nuits avant un événement.</p>
+        <p>Combien de dodos avant Noël, le week-end, Pâques ou les vacances&nbsp;? Le site compte les nuits qui restent, pour les enfants qui ne savent pas encore lire un calendrier.</p>
       </div>
 
       <section class="list" aria-labelledby="h-events">
         <h2 id="h-events">Les dodos</h2>
-        <ul id="events" class="events"></ul>
+        <!-- No-JS fallback, replaced by app.js (sorted, with counts). Keep in sync with EVENTS. -->
+        <ul id="events" class="events">
+          <li><a href="/noel"><span aria-hidden="true">🎄</span> /noel<small>Noël</small></a></li>
+          <li><a href="/nouvel-an"><span aria-hidden="true">🎆</span> /nouvel-an<small>le Nouvel An</small></a></li>
+          <li><a href="/week-end"><span aria-hidden="true">🛝</span> /week-end<small>le week-end</small></a></li>
+          <li><a href="/mercredi"><span aria-hidden="true">🎨</span> /mercredi<small>mercredi</small></a></li>
+          <li><a href="/chandeleur"><span aria-hidden="true">🥞</span> /chandeleur<small>la Chandeleur</small></a></li>
+          <li><a href="/saint-valentin"><span aria-hidden="true">💌</span> /saint-valentin<small>la Saint-Valentin</small></a></li>
+          <li><a href="/poisson-d-avril"><span aria-hidden="true">🐟</span> /poisson-d-avril<small>le poisson d'avril</small></a></li>
+          <li><a href="/paques"><span aria-hidden="true">🥚</span> /paques<small>Pâques</small></a></li>
+          <li><a href="/fete-des-meres"><span aria-hidden="true">💐</span> /fete-des-meres<small>la fête des mères</small></a></li>
+          <li><a href="/fete-des-peres"><span aria-hidden="true">👔</span> /fete-des-peres<small>la fête des pères</small></a></li>
+          <li><a href="/14-juillet"><span aria-hidden="true">🎇</span> /14-juillet<small>le 14 juillet</small></a></li>
+          <li><a href="/halloween"><span aria-hidden="true">🎃</span> /halloween<small>Halloween</small></a></li>
+        </ul>
       </section>
 
       <section class="custom" aria-labelledby="h-custom">
@@ -39,7 +68,10 @@
       </section>
     </section>
 
-    <noscript>Il faut activer JavaScript pour compter les dodos.</noscript>
+    <noscript>
+      <p>Il faut activer JavaScript pour compter les dodos.</p>
+      <p>Chaque dodo a son adresse&nbsp;: <code>/noel</code>, <code>/paques</code>… <code>/2027</code> compte les nuits avant le 1<sup>er</sup> janvier 2027, et <code>/2027-05-12</code> avant n'importe quelle date (année-mois-jour).</p>
+    </noscript>
   </main>
   <footer class="footer">
     <a href="https://github.com/npellegrin/combien-de-dodo/issues">Une idée, un bug ? Écris-moi</a>

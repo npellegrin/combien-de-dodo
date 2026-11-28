@@ -8,7 +8,7 @@
 }
 
 * { box-sizing: border-box; }
-/* app.js shows one section by removing [hidden]; no display rule may override it. */
+/* app.js swaps #home for #countdown by toggling [hidden]; no display rule may override it. */
 [hidden] { display: none !important; }
 
 body {
