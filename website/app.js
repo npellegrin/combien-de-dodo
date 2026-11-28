@@ -126,7 +126,7 @@ function render() {
   const title = `Combien de dodo avant ${ev.label} ?`;
   document.title = title;
   heading(ev.emoji, title);
-  if (n > 1) $("count").innerHTML = `Encore <strong>${n}</strong> dodos`;
+  if (n > 1) $("count").innerHTML = `<strong>${n}</strong> dodos`;
   else if (n === 1) $("count").innerHTML = `Plus que <strong>1</strong> dodo !`;
   else if (n === 0) $("count").textContent = ev.todayText || "C'est aujourd'hui ! 🎉";
   else $("count").innerHTML = `C'était il y a <strong>${-n}</strong> dodo${n < -1 ? "s" : ""}`;
