@@ -4,9 +4,11 @@
 
 ## Rules
 
-- Vanilla HTML, CSS, JavaScript. No dependencies, no build tools, no frameworks. Keep it simple, no bloat: 3 files (`index.html`, `style.css`, `app.js`).
+- Vanilla HTML, CSS, JavaScript. No dependencies, no build tools, no frameworks, no npm, no external resources (CDNs, fonts, analytics). Keep it simple, no bloat: 3 files (`index.html`, `style.css`, `app.js`).
 - Code, comments and docs in English; user-facing text in French.
 - Do not add a `404.html`: routing relies on Cloudflare Pages' SPA fallback (every path serves `index.html`).
+- Never commit or push. Agents may propose commit messages; humans run git themselves.
+- After every change, propose a short, one-line, sarcastic commit message that oversells the change as cutting-edge high technology.
 
 ## How it works
 

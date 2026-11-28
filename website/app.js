@@ -49,19 +49,14 @@ const EVENTS = {
   "nouvel-an":       { label: "le Nouvel An", emoji: "🎆", next: yearly((y) => day(y, 1, 1)) },
   "week-end":        { label: "le week-end", emoji: "🛝", next: (t) => (t.getDay() % 6 === 0 ? t : nextWeekday(6)(t)), today: "C'est le week-end !" },
   "mercredi":        { label: "mercredi", emoji: "🎨", next: nextWeekday(3) },
-  "epiphanie":       { label: "la galette des rois", emoji: "👑", next: yearly((y) => day(y, 1, 6)) },
   "chandeleur":      { label: "la Chandeleur", emoji: "🥞", next: yearly((y) => day(y, 2, 2)) },
   "saint-valentin":  { label: "la Saint-Valentin", emoji: "💌", next: yearly((y) => day(y, 2, 14)) },
   "poisson-d-avril": { label: "le poisson d'avril", emoji: "🐟", next: yearly((y) => day(y, 4, 1)) },
   "paques":          { label: "Pâques", emoji: "🥚", next: yearly(easter) },
   "fete-des-meres":  { label: "la fête des mères", emoji: "💐", next: yearly(mothersDay) },
   "fete-des-peres":  { label: "la fête des pères", emoji: "👔", next: yearly((y) => sunday(y, 6, 3)) },
-  "printemps":       { label: "le printemps", emoji: "🌷", next: yearly((y) => day(y, 3, 20)) },
-  "ete":             { label: "l'été", emoji: "☀️", next: yearly((y) => day(y, 6, 21)) },
   "14-juillet":      { label: "le 14 juillet", emoji: "🎇", next: yearly((y) => day(y, 7, 14)) },
   "halloween":       { label: "Halloween", emoji: "🎃", next: yearly((y) => day(y, 10, 31)) },
-  "automne":         { label: "l'automne", emoji: "🍂", next: yearly((y) => day(y, 9, 23)) },
-  "hiver":           { label: "l'hiver", emoji: "⛄", next: yearly((y) => day(y, 12, 21)) },
 };
 
 // Nights between two local dates (via UTC to ignore DST changes).
@@ -105,24 +100,32 @@ function render() {
       .map(([slug, e]) => [slug, e, nights(today, e.next(today))])
       .sort((a, b) => a[2] - b[2])
       .map(([slug, e, n]) => {
-      return `<li><a href="/${slug}">${e.emoji} /${slug}<small>${n === 0 ? "aujourd'hui !" : n + " dodo" + (n > 1 ? "s" : "")}</small></a></li>`;
+      return `<li><a href="/${slug}"><span aria-hidden="true">${e.emoji}</span> /${slug}<small>${n === 0 ? "aujourd'hui !" : n + " dodo" + (n > 1 ? "s" : "")}</small></a></li>`;
     }).join("");
     $("home").hidden = false;
     return;
   }
 
+  // Heading with a decorative emoji that screen readers skip.
+  const heading = (emoji, text) => {
+    const span = document.createElement("span");
+    span.setAttribute("aria-hidden", "true");
+    span.textContent = emoji;
+    $("title").replaceChildren(span, " " + text);
+  };
+
   const ev = resolve(path, today);
   $("countdown").hidden = false;
   if (!ev) {
     document.title = "Dodo inconnu";
-    $("title").textContent = "🤔 Je ne connais pas ce dodo…";
+    heading("🤔", "Je ne connais pas ce dodo…");
     return;
   }
 
   const n = nights(today, ev.date);
   const title = `Combien de dodo avant ${ev.label} ?`;
   document.title = title;
-  $("title").textContent = `${ev.emoji} ${title}`;
+  heading(ev.emoji, title);
   if (n > 1) $("count").innerHTML = `Encore <strong>${n}</strong> dodos`;
   else if (n === 1) $("count").innerHTML = `Plus que <strong>1</strong> dodo !`;
   else if (n === 0) $("count").textContent = ev.todayText || "C'est aujourd'hui ! 🎉";
