@@ -1,23 +1,25 @@
 # AGENTS.md
 
-"Combien de dodo" static site in `website/`, hosted on Cloudflare Pages (output directory `website`, no build).
+Static French site counting nights ("dodos") before a date. `website/` is deployed as-is on Cloudflare Pages (no build). Domain: `https://combien-de-dodo.fr`.
 
 ## Rules
 
-- Vanilla HTML, CSS, JavaScript. No dependencies, no build tools, no frameworks, no npm, no external resources (CDNs, fonts, analytics). Keep it simple, no bloat: 3 files (`index.html`, `style.css`, `app.js`).
-- Code, comments and docs in English; user-facing text in French.
-- Do not add a `404.html`: routing relies on Cloudflare Pages' SPA fallback (every path serves `index.html`).
-- Never commit or push. Agents may propose commit messages; humans run git themselves.
-- After every change, propose a short, one-line, sarcastic commit message that oversells the change as cutting-edge high technology.
+- Vanilla HTML/CSS/JS only: no dependencies, npm, frameworks, build or external resources.
+- Code, comments, docs in English; user-facing text in French.
+- No `404.html`: unknown paths fall back to `index.html`.
+- Never commit or push. After each change, run `node check.js` (must pass), then propose a one-line sarcastic commit message overselling the change as high tech.
 
-## How it works
+## Files
 
-- `app.js` reads `location.pathname`: an `EVENTS` slug, a 4-digit year, or a `YYYY-MM-DD` date.
-- New event = one entry in `EVENTS`: `{ label, emoji, next(today) -> Date }`, where `next` includes today. Also add its link to the no-JS list `#events` in `index.html` (read by crawlers and AI; `app.js` replaces it).
-- `#home` is visible in the HTML (not `hidden`) so crawlers see the text and links; `app.js` hides it on countdown pages.
-- Per-event look: `app.js` sets `<body data-dodo="<slug>">`; theme it in `style.css` with `[data-dodo="<slug>"]` (override `--bg`, `--glow`, `--accent`, or anything else).
-- Dates are local; `nights()` goes through `Date.UTC` to ignore DST changes.
+- `website/app.js`: all logic. `EVENTS` (`slug: { label, emoji, next(today) -> Date }`, `next` includes today), `view(path, today)` → page content, `render()` fills the page. Exports to Node.
+- `website/index.html`: home page, and fallback for `/2027`, `/2027-05-12`, unknown paths.
+- `website/<slug>.html`, `website/sitemap.xml`: **generated** by `node check.js --fix` from `index.html` and `EVENTS`. Never edit by hand.
+- `website/style.css`: theme per page via `[data-dodo="<slug>"]` (`home`, `unknown`, or the slug).
+- `website/robots.txt`: allows all, points to the sitemap.
+- `check.js`: smoke test (generated files in sync, event dates, routing); `--fix` regenerates.
 
-## Check
+## Tasks
 
-`app.js` exports its logic under Node (`require("./website/app.js")`) to test dates without a browser.
+- Add an event: entry in `EVENTS`, optional theme in `style.css`, then `node check.js --fix`.
+- Change `index.html`: then `node check.js --fix`.
+- Run locally: `npx wrangler pages dev website`.

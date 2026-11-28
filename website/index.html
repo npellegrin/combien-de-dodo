@@ -5,6 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Combien de dodo ?</title>
   <meta name="description" content="Combien de dodos avant Noël, le week-end, les vacances… ou n'importe quelle date.">
+  <!-- Link previews (WhatsApp, Facebook…). `node check.js --fix` copies this page to <slug>.html with each event's title, description and URL. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Combien de dodo ?">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Combien de dodo ?">
+  <meta property="og:description" content="Combien de dodos avant Noël, le week-end, les vacances… ou n'importe quelle date.">
+  <meta property="og:url" content="https://combien-de-dodo.fr/">
+  <meta name="twitter:card" content="summary">
+  <link rel="canonical" href="https://combien-de-dodo.fr/">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌙</text></svg>">
   <link rel="stylesheet" href="/style.css">
   <script type="application/ld+json">
@@ -12,6 +21,7 @@
     "@context": "https://schema.org",
     "@type": "WebApplication",
     "name": "Combien de dodo ?",
+    "url": "https://combien-de-dodo.fr/",
     "description": "Compte le nombre de nuits (de dodos) avant Noël, le week-end, Pâques, les vacances ou n'importe quelle date. Pour les enfants qui ne savent pas encore lire un calendrier.",
     "inLanguage": "fr",
     "applicationCategory": "UtilitiesApplication",
@@ -31,7 +41,7 @@
       <p><a href="/"><span aria-hidden="true">←</span> Tous les dodos</a></p>
     </section>
 
-    <!-- Visible without JavaScript so crawlers (search engines, AI) can read it; app.js hides it on countdown pages. -->
+    <!-- index.html shows #home, <slug>.html shows #countdown; app.js fills them and toggles [hidden]. -->
     <section id="home">
       <div class="intro">
         <h1>Combien de dodo ? <span aria-hidden="true">🌙</span></h1>
@@ -41,21 +51,7 @@
 
       <section class="list" aria-labelledby="h-events">
         <h2 id="h-events">Les dodos</h2>
-        <!-- No-JS fallback, replaced by app.js (sorted, with counts). Keep in sync with EVENTS. -->
-        <ul id="events" class="events">
-          <li><a href="/noel"><span aria-hidden="true">🎄</span> /noel<small>Noël</small></a></li>
-          <li><a href="/nouvel-an"><span aria-hidden="true">🎆</span> /nouvel-an<small>le Nouvel An</small></a></li>
-          <li><a href="/week-end"><span aria-hidden="true">🛝</span> /week-end<small>le week-end</small></a></li>
-          <li><a href="/mercredi"><span aria-hidden="true">🎨</span> /mercredi<small>mercredi</small></a></li>
-          <li><a href="/chandeleur"><span aria-hidden="true">🥞</span> /chandeleur<small>la Chandeleur</small></a></li>
-          <li><a href="/saint-valentin"><span aria-hidden="true">💌</span> /saint-valentin<small>la Saint-Valentin</small></a></li>
-          <li><a href="/poisson-d-avril"><span aria-hidden="true">🐟</span> /poisson-d-avril<small>le poisson d'avril</small></a></li>
-          <li><a href="/paques"><span aria-hidden="true">🥚</span> /paques<small>Pâques</small></a></li>
-          <li><a href="/fete-des-meres"><span aria-hidden="true">💐</span> /fete-des-meres<small>la fête des mères</small></a></li>
-          <li><a href="/fete-des-peres"><span aria-hidden="true">👔</span> /fete-des-peres<small>la fête des pères</small></a></li>
-          <li><a href="/14-juillet"><span aria-hidden="true">🎇</span> /14-juillet<small>le 14 juillet</small></a></li>
-          <li><a href="/halloween"><span aria-hidden="true">🎃</span> /halloween<small>Halloween</small></a></li>
-        </ul>
+        <ul id="events" class="events"></ul>
       </section>
 
       <section class="custom" aria-labelledby="h-custom">
@@ -69,7 +65,7 @@
     </section>
 
     <noscript>
-      <p>Il faut activer JavaScript pour compter les dodos.</p>
+      <p>Il faut activer JavaScript pour choisir une date.</p>
       <p>Chaque dodo a son adresse&nbsp;: <code>/noel</code>, <code>/paques</code>… <code>/2027</code> compte les nuits avant le 1<sup>er</sup> janvier 2027, et <code>/2027-05-12</code> avant n'importe quelle date (année-mois-jour).</p>
     </noscript>
   </main>

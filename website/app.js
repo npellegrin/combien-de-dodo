@@ -82,60 +82,67 @@ function resolve(path, today) {
   return e && { label: e.label, emoji: e.emoji, date: e.next(today), todayText: e.today };
 }
 
+const dodos = (n) => n + " dodo" + (n > 1 ? "s" : "");
+
+// Everything a page shows, as strings. Used by render() below, and by check.js to build the
+// static website/<slug>.html pages (title, heading), so crawlers see what visitors see.
+// `heading`, `count` and `events` are HTML built from trusted strings only (EVENTS, digits, dates).
+function view(path, today) {
+  const slug = path.replace(/^\/+|\/+$/g, "").toLowerCase();
+  if (slug === "") {
+    const events = Object.entries(EVENTS)
+      .map(([slug, e]) => [slug, e, nights(today, e.next(today))])
+      .sort((a, b) => a[2] - b[2])
+      .map(([slug, e, n]) =>
+        `<li><a href="/${slug}"><span aria-hidden="true">${e.emoji}</span> /${slug}<small>${n === 0 ? "aujourd'hui !" : dodos(n)}</small></a></li>`)
+      .join("");
+    return { slug: "home", title: "Combien de dodo ?", events };
+  }
+
+  const ev = resolve(path, today);
+  // Heading with a decorative emoji that screen readers skip.
+  const heading = (emoji, text) => `<span aria-hidden="true">${emoji}</span> ${text}`;
+  if (!ev) {
+    return { slug: "unknown", title: "Dodo inconnu", heading: heading("🤔", "Je ne connais pas ce dodo…"), count: "", moons: "", date: "" };
+  }
+
+  const n = nights(today, ev.date);
+  const title = `Combien de dodo avant ${ev.label} ?`;
+  const date = ev.date.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const count =
+    n > 1 ? `<strong>${n}</strong> dodos` :
+    n === 1 ? `Plus que <strong>1</strong> dodo !` :
+    n === 0 ? ev.todayText || "C'est aujourd'hui ! 🎉" :
+    `C'était il y a <strong>${-n}</strong> dodo${n < -1 ? "s" : ""}`;
+  return { slug, title, heading: heading(ev.emoji, title), count, moons: n > 0 && n <= 60 ? "🌙".repeat(n) : "", date };
+}
+
 function render() {
   const $ = (id) => document.getElementById(id);
   const now = new Date();
-  const today = day(now.getFullYear(), now.getMonth() + 1, now.getDate());
-  const path = location.pathname;
+  const v = view(location.pathname, day(now.getFullYear(), now.getMonth() + 1, now.getDate()));
   // Lets style.css theme each event: [data-dodo="noel"] { … }
-  document.body.dataset.dodo = path.replace(/^\/+|\/+$/g, "").toLowerCase() || "home";
+  document.body.dataset.dodo = v.slug;
+  document.title = v.title;
+  // #home is visible in index.html, #countdown in <slug>.html; dates and years use index.html.
+  $("home").hidden = !v.events;
+  $("countdown").hidden = !!v.events;
 
-  if (path.replace(/\/+/g, "") === "") {
+  if (v.events) {
     // Date picker: go to /YYYY-MM-DD.
     $("form").addEventListener("submit", (e) => {
       e.preventDefault();
       location.href = "/" + e.target.elements.d.value;
     });
-    $("events").innerHTML = Object.entries(EVENTS)
-      .map(([slug, e]) => [slug, e, nights(today, e.next(today))])
-      .sort((a, b) => a[2] - b[2])
-      .map(([slug, e, n]) => {
-      return `<li><a href="/${slug}"><span aria-hidden="true">${e.emoji}</span> /${slug}<small>${n === 0 ? "aujourd'hui !" : n + " dodo" + (n > 1 ? "s" : "")}</small></a></li>`;
-    }).join("");
+    $("events").innerHTML = v.events;
     return;
   }
-
-  // #home is visible in the HTML for crawlers; countdown pages swap it for #countdown.
-  $("home").hidden = true;
-
-  // Heading with a decorative emoji that screen readers skip.
-  const heading = (emoji, text) => {
-    const span = document.createElement("span");
-    span.setAttribute("aria-hidden", "true");
-    span.textContent = emoji;
-    $("title").replaceChildren(span, " " + text);
-  };
-
-  const ev = resolve(path, today);
-  $("countdown").hidden = false;
-  if (!ev) {
-    document.title = "Dodo inconnu";
-    heading("🤔", "Je ne connais pas ce dodo…");
-    return;
-  }
-
-  const n = nights(today, ev.date);
-  const title = `Combien de dodo avant ${ev.label} ?`;
-  document.title = title;
-  heading(ev.emoji, title);
-  if (n > 1) $("count").innerHTML = `<strong>${n}</strong> dodos`;
-  else if (n === 1) $("count").innerHTML = `Plus que <strong>1</strong> dodo !`;
-  else if (n === 0) $("count").textContent = ev.todayText || "C'est aujourd'hui ! 🎉";
-  else $("count").innerHTML = `C'était il y a <strong>${-n}</strong> dodo${n < -1 ? "s" : ""}`;
-  $("moons").textContent = n > 0 && n <= 60 ? "🌙".repeat(n) : "";
-  $("date").textContent = ev.date.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  $("title").innerHTML = v.heading;
+  $("count").innerHTML = v.count;
+  $("moons").textContent = v.moons;
+  $("date").textContent = v.date;
 }
 
-// Browser: render the page. Node: export the date logic for testing.
+// Browser: render the page. Node: export the logic (check.js, tests).
 if (typeof document !== "undefined") render();
-else module.exports = { EVENTS, resolve, nights, parseDate, easter, mothersDay, day };
+else module.exports = { EVENTS, resolve, view, nights, parseDate, easter, mothersDay, day };

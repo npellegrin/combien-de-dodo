@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Combien de dodo avant Noël ?</title>
+  <meta name="description" content="Combien de dodos avant Noël ? Compte les nuits qui restent, pour les enfants qui ne savent pas encore lire un calendrier.">
+  <!-- Link previews (WhatsApp, Facebook…). `node check.js --fix` copies this page to <slug>.html with each event's title, description and URL. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Combien de dodo ?">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Combien de dodo avant Noël ?">
+  <meta property="og:description" content="Combien de dodos avant Noël ? Compte les nuits qui restent, pour les enfants qui ne savent pas encore lire un calendrier.">
+  <meta property="og:url" content="https://combien-de-dodo.fr/noel">
+  <meta name="twitter:card" content="summary">
+  <link rel="canonical" href="https://combien-de-dodo.fr/noel">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌙</text></svg>">
+  <link rel="stylesheet" href="/style.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Combien de dodo ?",
+    "url": "https://combien-de-dodo.fr/",
+    "description": "Compte le nombre de nuits (de dodos) avant Noël, le week-end, Pâques, les vacances ou n'importe quelle date. Pour les enfants qui ne savent pas encore lire un calendrier.",
+    "inLanguage": "fr",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Tous",
+    "isAccessibleForFree": true,
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" }
+  }
+  </script>
+</head>
+<body data-dodo="noel">
+  <main>
+    <section id="countdown">
+      <h1 id="title"><span aria-hidden="true">🎄</span> Combien de dodo avant Noël ?</h1>
+      <p id="count" class="count"></p>
+      <p id="moons" class="moons" aria-hidden="true"></p>
+      <p id="date" class="date"></p>
+      <p><a href="/"><span aria-hidden="true">←</span> Tous les dodos</a></p>
+    </section>
+
+    <!-- index.html shows #home, <slug>.html shows #countdown; app.js fills them and toggles [hidden]. -->
+    <section id="home" hidden>
+      <div class="intro">
+        <h1>Combien de dodo ? <span aria-hidden="true">🌙</span></h1>
+        <p>Compte le nombre de nuits avant un événement.</p>
+        <p>Combien de dodos avant Noël, le week-end, Pâques ou les vacances&nbsp;? Le site compte les nuits qui restent, pour les enfants qui ne savent pas encore lire un calendrier.</p>
+      </div>
+
+      <section class="list" aria-labelledby="h-events">
+        <h2 id="h-events">Les dodos</h2>
+        <ul id="events" class="events"></ul>
+      </section>
+
+      <section class="custom" aria-labelledby="h-custom">
+        <h2 id="h-custom">Une date à toi</h2>
+        <form id="form">
+          <label for="d">Choisis une date&nbsp;:</label>
+          <input type="date" id="d" name="d" required>
+          <button type="submit">Compter</button>
+        </form>
+      </section>
+    </section>
+
+    <noscript>
+      <p>Il faut activer JavaScript pour choisir une date.</p>
+      <p>Chaque dodo a son adresse&nbsp;: <code>/noel</code>, <code>/paques</code>… <code>/2027</code> compte les nuits avant le 1<sup>er</sup> janvier 2027, et <code>/2027-05-12</code> avant n'importe quelle date (année-mois-jour).</p>
+    </noscript>
+  </main>
+  <footer class="footer">
+    <a href="https://github.com/npellegrin/combien-de-dodo/issues">Une idée, un bug ? Écris-moi</a>
+  </footer>
+  <script src="/app.js"></script>
+</body>
+</html>
