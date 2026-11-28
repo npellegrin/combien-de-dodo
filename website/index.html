@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Combien de dodo ?</title>
   <meta name="description" content="Combien de dodos avant Noël, le week-end, les vacances… ou n'importe quelle date.">
-  <!-- Link previews (WhatsApp, Facebook…). `node check.js --fix` copies this page to <slug>.html with each event's title, description and URL. -->
+  <!-- Link previews (WhatsApp, Facebook…). `node check.js --fix` copies this page to <slug>/index.html with each event's title, description and URL. -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Combien de dodo ?">
   <meta property="og:locale" content="fr_FR">
@@ -31,7 +31,7 @@
   }
   </script>
 </head>
-<body>
+<body data-dodo="home">
   <main>
     <section id="countdown" hidden>
       <h1 id="title"></h1>
@@ -51,7 +51,20 @@
 
       <section class="list" aria-labelledby="h-events">
         <h2 id="h-events">Les dodos</h2>
-        <ul id="events" class="events"></ul>
+        <ul id="events" class="events">
+          <li><a href="/noel/"><span aria-hidden="true">🎄</span> /noel</a></li>
+          <li><a href="/week-end/"><span aria-hidden="true">🛝</span> /week-end</a></li>
+          <li><a href="/mercredi/"><span aria-hidden="true">🎨</span> /mercredi</a></li>
+          <li><a href="/paques/"><span aria-hidden="true">🥚</span> /paques</a></li>
+          <li><a href="/halloween/"><span aria-hidden="true">🎃</span> /halloween</a></li>
+          <li><a href="/nouvel-an/"><span aria-hidden="true">🎆</span> /nouvel-an</a></li>
+          <li><a href="/fete-des-meres/"><span aria-hidden="true">💐</span> /fete-des-meres</a></li>
+          <li><a href="/fete-des-peres/"><span aria-hidden="true">👔</span> /fete-des-peres</a></li>
+          <li><a href="/chandeleur/"><span aria-hidden="true">🥞</span> /chandeleur</a></li>
+          <li><a href="/14-juillet/"><span aria-hidden="true">🎇</span> /14-juillet</a></li>
+          <li><a href="/poisson-d-avril/"><span aria-hidden="true">🐟</span> /poisson-d-avril</a></li>
+          <li><a href="/saint-valentin/"><span aria-hidden="true">💌</span> /saint-valentin</a></li>
+        </ul>
       </section>
 
       <section class="custom" aria-labelledby="h-custom">

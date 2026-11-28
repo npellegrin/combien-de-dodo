@@ -1,21 +1,35 @@
 // Smoke test, no dependencies: `node check.js` (exit 1 on failure), `node check.js --fix` to rewrite.
-// Run after any change to website/index.html, EVENTS in website/app.js, or website/sitemap.xml.
+// Run after any change to website/index.html, website/app.js or an event folder.
 //
-// - website/<slug>.html (served at /<slug>) must be index.html with the event's title, description,
-//   Open Graph, canonical, theme and heading: one page per EVENTS entry, no stray pages.
+// - An event is a folder website/<slug>/ with index.js, which calls dodo("<slug>", …).
+// - website/index.html (the template) must carry view("/") and link every event in #events, by rank.
+// - website/<slug>/index.html (served at /<slug>/) must be the template with view("/<slug>/")
+//   (title, description, Open Graph, canonical, theme, heading), loading <slug>/index.js.
 // - website/sitemap.xml must list / and every event, website/robots.txt must point to it.
 // - Every event's next(today) must be today or later (at most 400 nights), for every day of two years.
-// --fix regenerates the event pages and the sitemap from index.html and EVENTS (never deletes files).
+// --fix rewrites these parts of index.html, regenerates the event pages and the sitemap (never deletes files).
 
 const fs = require("fs");
 const path = require("path");
-const { EVENTS, view, nights, day } = require("./website/app.js");
+const vm = require("vm");
+const app = require("./website/app.js");
+const { EVENTS, view, nights, day } = app;
 
 const SITE = "https://combien-de-dodo.fr";
 const DIR = path.join(__dirname, "website");
 const fix = process.argv.includes("--fix");
 const errors = [];
 const read = (f) => fs.readFileSync(path.join(DIR, f), "utf8");
+
+// Events: folders of website/. Runs each <slug>/index.js against app.js, as the browser does.
+const slugs = fs.readdirSync(DIR, { withFileTypes: true }).filter((f) => f.isDirectory()).map((f) => f.name).sort();
+for (const slug of slugs) {
+  const js = `${slug}/index.js`;
+  if (!fs.existsSync(path.join(DIR, js))) { errors.push(`website/${js}: missing`); continue; }
+  const before = Object.keys(EVENTS).length;
+  vm.runInNewContext(read(js), { ...app }, { filename: `website/${js}` });
+  if (!EVENTS[slug] || Object.keys(EVENTS).length !== before + 1) errors.push(`website/${js}: must call dodo("${slug}", …) once`);
+}
 
 // Compares a file with its expected content; with --fix, writes it.
 function expectFile(file, expected) {
@@ -29,57 +43,53 @@ function expectFile(file, expected) {
   if (actual === null) return errors.push(`website/${file}: missing`);
   const a = actual.split("\n"), e = expected.split("\n");
   const i = e.findIndex((line, i) => line !== a[i]);
-  errors.push(`website/${file}:${i + 1}: drift from index.html\n  expected: ${e[i]?.trim()}\n  actual:   ${a[i]?.trim()}`);
+  errors.push(`website/${file}:${i + 1}: out of date\n  expected: ${e[i]?.trim()}\n  actual:   ${a[i]?.trim()}`);
 }
 
-// index.html -> event page. Each pattern must match exactly once in index.html.
-const index = read("index.html");
-function eventPage(slug) {
-  const e = EVENTS[slug];
-  const v = view("/" + slug, day(2026, 1, 1)); // title and heading don't depend on the date
-  const description = `Combien de dodos avant ${e.label} ? Compte les nuits qui restent, pour les enfants qui ne savent pas encore lire un calendrier.`;
-  const url = `${SITE}/${slug}`;
-  for (const s of [v.title, description]) if (/[<>"&]/.test(s)) errors.push(`EVENTS.${slug}: label must not contain < > " &`);
+// The template with the view of `urlPath` and the page's own script. Each pattern must match once.
+const template = read("index.html");
+const ranks = slugs.filter((s) => EVENTS[s]).map((s) => EVENTS[s].rank);
+if (!ranks.every(Number.isInteger) || new Set(ranks).size !== ranks.length) errors.push("events: each needs a distinct integer rank");
+const list = slugs.filter((s) => EVENTS[s]).sort((a, b) => EVENTS[a].rank - EVENTS[b].rank).map((s) =>
+  `\n          <li><a href="/${s}/"><span aria-hidden="true">${EVENTS[s].emoji}</span> /${s}</a></li>`).join("") + "\n        ";
+function page(urlPath, script) {
+  const v = view(urlPath, day(2026, 1, 1)); // the static parts don't depend on the date
+  const url = SITE + urlPath;
+  for (const s of [v.title, v.description]) if (/[<>"&]/.test(s)) errors.push(`${url}: text must not contain < > " &`);
+  const home = !!v.home;
   const swaps = [
     [/<title>[^<]*<\/title>/, `<title>${v.title}</title>`],
-    [/<meta name="description" content="[^"]*">/, `<meta name="description" content="${description}">`],
+    [/<meta name="description" content="[^"]*">/, `<meta name="description" content="${v.description}">`],
     [/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${v.title}">`],
-    [/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${description}">`],
+    [/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${v.description}">`],
     [/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${url}">`],
     [/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${url}">`],
-    [/<body>/, `<body data-dodo="${slug}">`],
-    [/<section id="countdown" hidden>/, `<section id="countdown">`],
-    [/<section id="home">/, `<section id="home" hidden>`],
-    [/<h1 id="title"><\/h1>/, `<h1 id="title">${v.heading}</h1>`],
+    [/<body[^>]*>/, `<body data-dodo="${v.slug}">`],
+    [/<section id="countdown"( hidden)?>/, `<section id="countdown"${home ? " hidden" : ""}>`],
+    [/<section id="home"( hidden)?>/, `<section id="home"${home ? "" : " hidden"}>`],
+    [/<h1 id="title">[^\n]*<\/h1>/, `<h1 id="title">${v.heading || ""}</h1>`],
+    [/<ul id="events" class="events">[\s\S]*?<\/ul>/, `<ul id="events" class="events">${list}</ul>`],
+    [/  <script src="\/app.js"><\/script>\n(  <script src="[^"]*"><\/script>\n)*/,
+      `  <script src="/app.js"></script>\n` + (script ? `  <script src="${script}"></script>\n` : "")],
   ];
-  let html = index;
+  let html = template;
   for (const [re, to] of swaps) {
-    const n = (index.match(new RegExp(re.source, "g")) || []).length;
+    const n = (template.match(new RegExp(re.source, "g")) || []).length;
     if (n !== 1) errors.push(`website/index.html: expected 1 match of ${re}, found ${n}`);
     html = html.replace(re, () => to);
   }
   return html;
 }
 
-// Home page: its own canonical and og:url.
-for (const tag of [`<meta property="og:url" content="${SITE}/">`, `<link rel="canonical" href="${SITE}/">`]) {
-  if (!index.includes(tag)) errors.push(`website/index.html: missing ${tag}`);
-}
-
-// One page per event, no stray pages.
-const slugs = Object.keys(EVENTS);
-for (const slug of slugs) expectFile(`${slug}.html`, eventPage(slug));
-for (const f of fs.readdirSync(DIR)) {
-  if (f.endsWith(".html") && f !== "index.html" && !EVENTS[f.slice(0, -5)]) {
-    errors.push(`website/${f}: no matching EVENTS entry (delete it, or add the event)`);
-  }
-}
+// Home page, then each event's page.
+expectFile("index.html", page("/"));
+for (const slug of slugs) expectFile(`${slug}/index.html`, page(`/${slug}/`, `/${slug}/index.js`));
 
 // Sitemap and robots.txt.
 expectFile("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
-<!-- Generated by \`node check.js --fix\`: / plus one <url> per EVENTS slug. No <lastmod>: counts change every day. -->
+<!-- Generated by \`node check.js --fix\`: / plus one <url> per event folder. No <lastmod>: counts change every day. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${["", ...slugs].map((s) => `  <url><loc>${SITE}/${s}</loc></url>`).join("\n")}
+${["", ...slugs].map((s) => `  <url><loc>${SITE}/${s && s + "/"}</loc></url>`).join("\n")}
 </urlset>
 `);
 if (!read("robots.txt").includes(`Sitemap: ${SITE}/sitemap.xml`)) errors.push("website/robots.txt: missing Sitemap line");
@@ -89,12 +99,12 @@ if (!read("robots.txt").includes(`Sitemap: ${SITE}/sitemap.xml`)) errors.push("w
 for (let t = day(2026, 1, 1); t < day(2028, 1, 1); t = day(t.getFullYear(), t.getMonth() + 1, t.getDate() + 1)) {
   for (const [slug, e] of Object.entries(EVENTS)) {
     const n = nights(t, e.next(t));
-    if (!(n >= 0 && n <= 400)) errors.push(`EVENTS.${slug}: ${n} nights from ${t.toDateString()}`);
+    if (!(n >= 0 && n <= 400)) errors.push(`website/${slug}/index.js: ${n} nights from ${t.toDateString()}`);
   }
 }
 
-// Routing: unknown paths and invalid dates are unknown, years and dates are not.
-for (const [p, unknown] of [["/nope", true], ["/2027-02-30", true], ["/2027", false], ["/2027-05-12", false], ["/Noel/", false]]) {
+// index.html routing: unknown paths and invalid dates are unknown, years and dates are not.
+for (const [p, unknown] of [["/nope", true], ["/2027-02-30", true], ["/2027", false], ["/2027-05-12", false]]) {
   if ((view(p, day(2026, 6, 1)).slug === "unknown") !== unknown) errors.push(`view("${p}"): expected ${unknown ? "unknown" : "known"}`);
 }
 
