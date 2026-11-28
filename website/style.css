@@ -38,7 +38,6 @@ h2 { font-size: 1.2rem; margin-top: 2rem; color: var(--accent); }
 
 a { color: var(--accent); }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-code { background: #ffffff14; padding: 0.1em 0.35em; border-radius: 0.3em; }
 
 .events { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0.5rem; }
 .events a { display: block; padding: 0.6rem 0.8rem; border-radius: 0.6rem; background: #ffffff10; text-decoration: none; color: var(--fg); border: 1px solid transparent; /* visible in forced colors */ }
