@@ -93,7 +93,7 @@ function view(path, today) {
   return {
     slug,
     title,
-    description: `Combien de dodos avant ${t.label} ? Compte les nuits qui restent, pour les enfants qui ne savent pas encore lire un calendrier.`,
+    description: `Combien de dodos avant ${t.label} ? Compte les nuits qui restent, pour les enfants et les adultes qui ne savent pas lire un calendrier.`,
     heading: heading(t.emoji, title),
     count,
     moons: n > 0 && n <= 60 ? "🌙".repeat(n) : "",
