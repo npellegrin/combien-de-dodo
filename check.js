@@ -7,8 +7,9 @@
 //   (title, description, Open Graph, canonical, theme, heading), loading <slug>/index.js.
 // - Every page needs its link preview image, og.png next to it (drawn by `node og.js`).
 // - website/sitemap.xml must list / and every event, website/robots.txt must point to it.
+// - website/llms.txt must describe the site and list every event, by rank.
 // - Every event's next(today) must be today or later (at most 400 nights), for every day of two years.
-// --fix rewrites these parts of index.html, regenerates the event pages and the sitemap (never deletes files).
+// --fix rewrites these parts of index.html, regenerates the event pages, the sitemap and llms.txt (never deletes files).
 
 const fs = require("fs");
 const path = require("path");
@@ -99,6 +100,31 @@ ${["", ...slugs].map((s) => `  <url><loc>${SITE}/${s && s + "/"}</loc></url>`).j
 `);
 if (!read("robots.txt").includes(`Sitemap: ${SITE}/sitemap.xml`)) errors.push("website/robots.txt: missing Sitemap line");
 
+// llms.txt (llmstxt.org): what the site does for AI agents, and the events by rank. The count is
+// computed in the browser, so the file explains how instead of giving numbers that go stale.
+const ranked = slugs.filter((s) => EVENTS[s]).sort((a, b) => EVENTS[a].rank - EVENTS[b].rank);
+expectFile("llms.txt", `# Combien de dodo ?
+
+> Site français qui compte les dodos (les nuits) qui restent avant une fête ou une date, pour les enfants et les adultes qui ne savent pas lire un calendrier.
+
+Un dodo, c'est une nuit : le compte est le nombre de jours entre aujourd'hui (date locale du visiteur) et la date visée (0 le jour même). Il est calculé dans le navigateur, en JavaScript : le HTML des pages ne contient pas le nombre. Pour répondre à « combien de dodos avant … ? », calcule-le à partir de la date du jour.
+
+Adresses possibles :
+
+- \`/<fête>/\` : la prochaine occurrence de la fête (liste ci-dessous).
+- \`/AAAA\` : le 1er janvier de l'année, par exemple ${SITE}/2027
+- \`/AAAA-MM-JJ\` : n'importe quelle date, par exemple ${SITE}/2027-05-12
+
+## Fêtes
+
+${ranked.map((s) => `- [${EVENTS[s].emoji} ${EVENTS[s].label}](${SITE}/${s}/): combien de dodos avant ${EVENTS[s].label}`).join("\n")}
+
+## Optional
+
+- [Accueil](${SITE}/): liste des fêtes et choix d'une date
+- [Plan du site](${SITE}/sitemap.xml)
+`);
+
 // Dates: next(today) is today or later, every day of 2026 and 2027. At most 400 nights:
 // Easter moves between March 22 and April 25, so two Easters can be up to ~400 nights apart.
 for (let t = day(2026, 1, 1); t < day(2028, 1, 1); t = day(t.getFullYear(), t.getMonth() + 1, t.getDate() + 1)) {
@@ -117,4 +143,4 @@ if (errors.length) {
   console.error(errors.join("\n") + (fix ? "" : "\n\nRun `node check.js --fix` to regenerate event pages and sitemap."));
   process.exit(1);
 }
-console.log(`OK: ${slugs.length} event pages, sitemap, robots.txt, dates, routing`);
+console.log(`OK: ${slugs.length} event pages, sitemap, robots.txt, llms.txt, dates, routing`);

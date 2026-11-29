@@ -1,0 +1,31 @@
+# Combien de dodo ?
+
+> Site français qui compte les dodos (les nuits) qui restent avant une fête ou une date, pour les enfants et les adultes qui ne savent pas lire un calendrier.
+
+Un dodo, c'est une nuit : le compte est le nombre de jours entre aujourd'hui (date locale du visiteur) et la date visée (0 le jour même). Il est calculé dans le navigateur, en JavaScript : le HTML des pages ne contient pas le nombre. Pour répondre à « combien de dodos avant … ? », calcule-le à partir de la date du jour.
+
+Adresses possibles :
+
+- `/<fête>/` : la prochaine occurrence de la fête (liste ci-dessous).
+- `/AAAA` : le 1er janvier de l'année, par exemple https://combien-de-dodo.fr/2027
+- `/AAAA-MM-JJ` : n'importe quelle date, par exemple https://combien-de-dodo.fr/2027-05-12
+
+## Fêtes
+
+- [🎄 Noël](https://combien-de-dodo.fr/noel/): combien de dodos avant Noël
+- [🛝 le week-end](https://combien-de-dodo.fr/week-end/): combien de dodos avant le week-end
+- [🎨 mercredi](https://combien-de-dodo.fr/mercredi/): combien de dodos avant mercredi
+- [🥚 Pâques](https://combien-de-dodo.fr/paques/): combien de dodos avant Pâques
+- [🎃 Halloween](https://combien-de-dodo.fr/halloween/): combien de dodos avant Halloween
+- [🎆 le Nouvel An](https://combien-de-dodo.fr/nouvel-an/): combien de dodos avant le Nouvel An
+- [💐 la fête des mères](https://combien-de-dodo.fr/fete-des-meres/): combien de dodos avant la fête des mères
+- [👔 la fête des pères](https://combien-de-dodo.fr/fete-des-peres/): combien de dodos avant la fête des pères
+- [🥞 la Chandeleur](https://combien-de-dodo.fr/chandeleur/): combien de dodos avant la Chandeleur
+- [🎇 le 14 juillet](https://combien-de-dodo.fr/14-juillet/): combien de dodos avant le 14 juillet
+- [🐟 le poisson d'avril](https://combien-de-dodo.fr/poisson-d-avril/): combien de dodos avant le poisson d'avril
+- [💌 la Saint-Valentin](https://combien-de-dodo.fr/saint-valentin/): combien de dodos avant la Saint-Valentin
+
+## Optional
+
+- [Accueil](https://combien-de-dodo.fr/): liste des fêtes et choix d'une date
+- [Plan du site](https://combien-de-dodo.fr/sitemap.xml)
