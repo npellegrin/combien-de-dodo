@@ -8,8 +8,9 @@
 // - Every page needs its link preview image, og.png next to it (drawn by `node og.js`).
 // - website/sitemap.xml must list / and every event, website/robots.txt must point to it.
 // - website/llms.txt must describe the site and list every event, by rank.
+// - website/.well-known/ai-catalog.json must point AI agents to llms.txt and the sitemap.
 // - Every event's next(today) must be today or later (at most 400 nights), for every day of two years.
-// --fix rewrites these parts of index.html, regenerates the event pages, the sitemap and llms.txt (never deletes files).
+// --fix rewrites these parts of index.html, regenerates the event pages, the sitemap, llms.txt and ai-catalog.json (never deletes files).
 
 const fs = require("fs");
 const path = require("path");
@@ -24,7 +25,7 @@ const errors = [];
 const read = (f) => fs.readFileSync(path.join(DIR, f), "utf8");
 
 // Events: folders of website/. Runs each <slug>/index.js against app.js, as the browser does.
-const slugs = fs.readdirSync(DIR, { withFileTypes: true }).filter((f) => f.isDirectory()).map((f) => f.name).sort();
+const slugs = fs.readdirSync(DIR, { withFileTypes: true }).filter((f) => f.isDirectory() && !f.name.startsWith(".")).map((f) => f.name).sort();
 for (const slug of slugs) {
   const js = `${slug}/index.js`;
   if (!fs.existsSync(path.join(DIR, js))) { errors.push(`website/${js}: missing`); continue; }
@@ -38,6 +39,7 @@ function expectFile(file, expected) {
   const actual = fs.existsSync(path.join(DIR, file)) ? read(file) : null;
   if (actual === expected) return;
   if (fix) {
+    fs.mkdirSync(path.dirname(path.join(DIR, file)), { recursive: true });
     fs.writeFileSync(path.join(DIR, file), expected);
     console.log(`fixed: website/${file}`);
     return;
@@ -125,6 +127,19 @@ ${ranked.map((s) => `- [${EVENTS[s].emoji} ${EVENTS[s].label}](${SITE}/${s}/): c
 - [Plan du site](${SITE}/sitemap.xml)
 `);
 
+// AI Catalog (ai-catalog.io, spec 0.9): the AI agents' entry points, at the well-known URL.
+// Linked by <link rel="ai-catalog">. Served as application/json, which the spec lets consumers accept.
+const entry = (name, type, url, description) => ({ identifier: `urn:air:combien-de-dodo.fr:${name}`, type, url: SITE + url, displayName: name, description });
+expectFile(".well-known/ai-catalog.json", JSON.stringify({
+  specVersion: "0.9",
+  host: { displayName: "Combien de dodo ?", identifier: SITE, documentationUrl: `${SITE}/llms.txt` },
+  entries: [
+    entry("llms.txt", "text/markdown", "/llms.txt", "Comment compter les dodos avant une fête ou une date, et la liste des fêtes."),
+    entry("sitemap", "application/xml", "/sitemap.xml", "Toutes les pages du site."),
+  ],
+}, null, 2) + "\n");
+if (!template.includes('<link rel="ai-catalog" href="/.well-known/ai-catalog.json" type="application/ai-catalog+json">')) errors.push('website/index.html: missing <link rel="ai-catalog">');
+
 // Dates: next(today) is today or later, every day of 2026 and 2027. At most 400 nights:
 // Easter moves between March 22 and April 25, so two Easters can be up to ~400 nights apart.
 for (let t = day(2026, 1, 1); t < day(2028, 1, 1); t = day(t.getFullYear(), t.getMonth() + 1, t.getDate() + 1)) {
@@ -143,4 +158,4 @@ if (errors.length) {
   console.error(errors.join("\n") + (fix ? "" : "\n\nRun `node check.js --fix` to regenerate event pages and sitemap."));
   process.exit(1);
 }
-console.log(`OK: ${slugs.length} event pages, sitemap, robots.txt, llms.txt, dates, routing`);
+console.log(`OK: ${slugs.length} event pages, sitemap, robots.txt, llms.txt, ai-catalog.json, dates, routing`);
