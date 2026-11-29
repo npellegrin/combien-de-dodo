@@ -1,24 +1,27 @@
 {
-  "specVersion": "0.9",
-  "host": {
-    "displayName": "Combien de dodo ?",
-    "identifier": "https://combien-de-dodo.fr",
-    "documentationUrl": "https://combien-de-dodo.fr/llms.txt"
-  },
   "entries": [
     {
-      "identifier": "urn:air:combien-de-dodo.fr:llms.txt",
+      "identifier": "urn:air:combien-de-dodo.fr:llms-txt",
+      "displayName": "Combien de dodo ? (llms.txt)",
       "type": "text/markdown",
       "url": "https://combien-de-dodo.fr/llms.txt",
-      "displayName": "llms.txt",
-      "description": "Comment compter les dodos avant une fête ou une date, et la liste des fêtes."
+      "description": "Comment compter les dodos (les nuits) avant une fête ou une date, et la liste des fêtes.",
+      "representativeQueries": [
+        "combien de dodos avant Noël",
+        "combien de nuits avant le 12 mai 2027",
+        "combien de dodos avant les vacances"
+      ]
     },
     {
       "identifier": "urn:air:combien-de-dodo.fr:sitemap",
+      "displayName": "Plan du site",
       "type": "application/xml",
       "url": "https://combien-de-dodo.fr/sitemap.xml",
-      "displayName": "sitemap",
-      "description": "Toutes les pages du site."
+      "description": "Toutes les pages du site : l'accueil et une page par fête.",
+      "representativeQueries": [
+        "liste des fêtes de combien-de-dodo.fr",
+        "pages du site combien-de-dodo.fr"
+      ]
     }
   ]
 }

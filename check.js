@@ -8,9 +8,9 @@
 // - Every page needs its link preview image, og.png next to it (drawn by `node og.js`).
 // - website/sitemap.xml must list / and every event, website/robots.txt must point to it.
 // - website/llms.txt must describe the site and list every event, by rank.
-// - website/.well-known/ai-catalog.json must point AI agents to llms.txt and the sitemap.
+// - website/.well-known/ard.json (and ai-catalog.json) must point AI agents to llms.txt and the sitemap.
 // - Every event's next(today) must be today or later (at most 400 nights), for every day of two years.
-// --fix rewrites these parts of index.html, regenerates the event pages, the sitemap, llms.txt and ai-catalog.json (never deletes files).
+// --fix rewrites these parts of index.html, regenerates the event pages, the sitemap, llms.txt and ard.json (never deletes files).
 
 const fs = require("fs");
 const path = require("path");
@@ -127,18 +127,25 @@ ${ranked.map((s) => `- [${EVENTS[s].emoji} ${EVENTS[s].label}](${SITE}/${s}/): c
 - [Plan du site](${SITE}/sitemap.xml)
 `);
 
-// AI Catalog (ai-catalog.io, spec 0.9): the AI agents' entry points, at the well-known URL.
-// Linked by <link rel="ai-catalog">. Served as application/json, which the spec lets consumers accept.
-const entry = (name, type, url, description) => ({ identifier: `urn:air:combien-de-dodo.fr:${name}`, type, url: SITE + url, displayName: name, description });
-expectFile(".well-known/ai-catalog.json", JSON.stringify({
-  specVersion: "0.9",
-  host: { displayName: "Combien de dodo ?", identifier: SITE, documentationUrl: `${SITE}/llms.txt` },
+// ARD manifest (agenticresourcediscovery.org/spec, v0.91): the AI agents' entry points, at
+// /.well-known/ard.json, linked by <link rel="ard">. Same content at ai-catalog.json, its predecessor's
+// path, which consumers may still read. Each entry: identifier, displayName, type, url, and 2 to 5
+// representativeQueries (SHOULD).
+const entry = (name, displayName, type, url, description, representativeQueries) =>
+  ({ identifier: `urn:air:combien-de-dodo.fr:${name}`, displayName, type, url: SITE + url, description, representativeQueries });
+const ard = JSON.stringify({
   entries: [
-    entry("llms.txt", "text/markdown", "/llms.txt", "Comment compter les dodos avant une fête ou une date, et la liste des fêtes."),
-    entry("sitemap", "application/xml", "/sitemap.xml", "Toutes les pages du site."),
+    entry("llms-txt", "Combien de dodo ? (llms.txt)", "text/markdown", "/llms.txt",
+      "Comment compter les dodos (les nuits) avant une fête ou une date, et la liste des fêtes.",
+      ["combien de dodos avant Noël", "combien de nuits avant le 12 mai 2027", "combien de dodos avant les vacances"]),
+    entry("sitemap", "Plan du site", "application/xml", "/sitemap.xml",
+      "Toutes les pages du site : l'accueil et une page par fête.",
+      ["liste des fêtes de combien-de-dodo.fr", "pages du site combien-de-dodo.fr"]),
   ],
-}, null, 2) + "\n");
-if (!template.includes('<link rel="ai-catalog" href="/.well-known/ai-catalog.json" type="application/ai-catalog+json">')) errors.push('website/index.html: missing <link rel="ai-catalog">');
+}, null, 2) + "\n";
+expectFile(".well-known/ard.json", ard);
+expectFile(".well-known/ai-catalog.json", ard);
+if (!template.includes('<link rel="ard" href="/.well-known/ard.json" type="application/json">')) errors.push('website/index.html: missing <link rel="ard">');
 
 // Dates: next(today) is today or later, every day of 2026 and 2027. At most 400 nights:
 // Easter moves between March 22 and April 25, so two Easters can be up to ~400 nights apart.
@@ -158,4 +165,4 @@ if (errors.length) {
   console.error(errors.join("\n") + (fix ? "" : "\n\nRun `node check.js --fix` to regenerate event pages and sitemap."));
   process.exit(1);
 }
-console.log(`OK: ${slugs.length} event pages, sitemap, robots.txt, llms.txt, ai-catalog.json, dates, routing`);
+console.log(`OK: ${slugs.length} event pages, sitemap, robots.txt, llms.txt, ard.json, dates, routing`);
